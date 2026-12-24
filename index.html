@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORM Studio — Instant PBR Texture Packer & Splitter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">ORM Studio</div>
+    <nav class="tabs">
+      <button id="tab-pack" class="tab active">Pack</button>
+      <button id="tab-split" class="tab">Split</button>
+    </nav>
+    <div class="controls-row">
+      <label>Preset:
+        <select id="preset-select">
+          <option value="orm">glTF / UE ORM</option>
+          <option value="unity">Unity Mask Map</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <label>Res:
+        <select id="res-select">
+          <option value="512">512×512</option>
+          <option value="1024">1024×1024</option>
+          <option value="2048" selected>2048×2048</option>
+          <option value="4096">4096×4096</option>
+          <option value="match">Match Largest Input</option>
+        </select>
+      </label>
+      <label>Fmt:
+        <select id="fmt-select">
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+        </select>
+      </label>
+      <button id="export-btn" class="btn-primary">Export Texture</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="left-panel">
+      <div id="pack-panel" class="panel">
+        <div class="channels" id="channels">
+          <div class="channel" data-channel="r" style="--ch-color: #ff6b6b;">
+            <div class="channel-header">
+              <span class="ch-badge R">R</span>
+              <span class="ch-label" id="ch-label-r">Channel R</span>
+              <span class="ch-current" id="ch-current-r">255</span>
+            </div>
+            <div class="channel-body">
+              <div class="drop-zone" data-channel="r">
+                <div class="drop-placeholder">Drop / Tap</div>
+                <input type="file" accept="image/png,image/jpeg,image/webp" data-channel="r" hidden>
+                <canvas class="ch-thumb" width="80" height="80"></canvas>
+              </div>
+              <div class="channel-controls">
+                <input type="range" min="0" max="255" value="255" data-channel="r" class="fill-slider">
+                <span class="fill-val">255</span>
+                <label class="toggle-wrap">
+                  <input type="checkbox" data-channel="r" class="inv-toggle"> Invert
+                </label>
+                <button data-channel="r" class="clear-btn">Clear</button>
+              </div>
+            </div>
+          </div>
+          <div class="channel" data-channel="g" style="--ch-color: #51cf66;">
+            <div class="channel-header">
+              <span class="ch-badge G">G</span>
+              <span class="ch-label" id="ch-label-g">Channel G</span>
+              <span class="ch-current" id="ch-current-g">255</span>
+            </div>
+            <div class="channel-body">
+              <div class="drop-zone" data-channel="g">
+                <div class="drop-placeholder">Drop / Tap</div>
+                <input type="file" accept="image/png,image/jpeg,image/webp" data-channel="g" hidden>
+                <canvas class="ch-thumb" width="80" height="80"></canvas>
+              </div>
+              <div class="channel-controls">
+                <input type="range" min="0" max="255" value="255" data-channel="g" class="fill-slider">
+                <span class="fill-val">255</span>
+                <label class="toggle-wrap">
+                  <input type="checkbox" data-channel="g" class="inv-toggle"> Invert
+                </label>
+                <button data-channel="g" class="clear-btn">Clear</button>
+              </div>
+            </div>
+          </div>
+          <div class="channel" data-channel="b" style="--ch-color: #4dabf7;">
+            <div class="channel-header">
+              <span class="ch-badge B">B</span>
+              <span class="ch-label" id="ch-label-b">Channel B</span>
+              <span class="ch-current" id="ch-current-b">255</span>
+            </div>
+            <div class="channel-body">
+              <div class="drop-zone" data-channel="b">
+                <div class="drop-placeholder">Drop / Tap</div>
+                <input type="file" accept="image/png,image/jpeg,image/webp" data-channel="b" hidden>
+                <canvas class="ch-thumb" width="80" height="80"></canvas>
+              </div>
+              <div class="channel-controls">
+                <input type="range" min="0" max="255" value="255" data-channel="b" class="fill-slider">
+                <span class="fill-val">255</span>
+                <label class="toggle-wrap">
+                  <input type="checkbox" data-channel="b" class="inv-toggle"> Invert
+                </label>
+                <button data-channel="b" class="clear-btn">Clear</button>
+              </div>
+            </div>
+          </div>
+          <div class="channel" data-channel="a" style="--ch-color: #999;">
+            <div class="channel-header">
+              <span class="ch-badge A">A</span>
+              <span class="ch-label" id="ch-label-a">Channel A</span>
+              <span class="ch-current" id="ch-current-a">255</span>
+            </div>
+            <div class="channel-body">
+              <div class="drop-zone" data-channel="a">
+                <div class="drop-placeholder">Drop / Tap</div>
+                <input type="file" accept="image/png,image/jpeg,image/webp" data-channel="a" hidden>
+                <canvas class="ch-thumb" width="80" height="80"></canvas>
+              </div>
+              <div class="channel-controls">
+                <input type="range" min="0" max="255" value="255" data-channel="a" class="fill-slider">
+                <span class="fill-val">255</span>
+                <label class="toggle-wrap">
+                  <input type="checkbox" data-channel="a" class="inv-toggle"> Invert
+                </label>
+                <button data-channel="a" class="clear-btn">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pack-summary">
+          <div class="output-preview">
+            <canvas id="packed-preview" width="256" height="256"></canvas>
+          </div>
+          <div class="output-info">
+            <span id="output-res">2048×2048</span>
+            <span id="output-fmt">PNG</span>
+            <span id="output-channels">RGBA</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="split-panel" class="panel hidden">
+        <div class="split-zone" id="split-zone">
+          <div class="drop-placeholder">Drop packed texture here, or tap to browse</div>
+          <input type="file" accept="image/png,image/jpeg,image/webp" id="split-input" hidden>
+        </div>
+        <div class="split-grid" id="split-grid">
+          <div class="split-cell" data-channel="r">
+            <span class="ch-badge R">R</span>
+            <span class="split-label" id="split-label-r">R channel</span>
+            <canvas class="split-thumb" width="128" height="128"></canvas>
+            <button class="split-download" disabled>Download</button>
+          </div>
+          <div class="split-cell" data-channel="g">
+            <span class="ch-badge G">G</span>
+            <span class="split-label" id="split-label-g">G channel</span>
+            <canvas class="split-thumb" width="128" height="128"></canvas>
+            <button class="split-download" disabled>Download</button>
+          </div>
+          <div class="split-cell" data-channel="b">
+            <span class="ch-badge B">B</span>
+            <span class="split-label" id="split-label-b">B channel</span>
+            <canvas class="split-thumb" width="128" height="128"></canvas>
+            <button class="split-download" disabled>Download</button>
+          </div>
+          <div class="split-cell" data-channel="a">
+            <span class="ch-badge A">A</span>
+            <span class="split-label" id="split-label-a">A channel</span>
+            <canvas class="split-thumb" width="128" height="128"></canvas>
+            <button class="split-download" disabled>Download</button>
+          </div>
+        </div>
+        <button id="split-zip-btn" class="btn-secondary" disabled>Download All (.zip)</button>
+      </div>
+    </section>
+
+    <section class="right-panel">
+      <div class="viewport-section">
+        <div class="viewport-header">
+          <div class="geo-toggle">
+            <button data-geo="sphere" class="geo-btn active">Sphere</button>
+            <button data-geo="box" class="geo-btn">Rounded Cube</button>
+            <button data-geo="plane" class="geo-btn">Plane</button>
+          </div>
+          <div class="albedo-control">
+            <span>Albedo</span>
+            <input type="color" id="albedo-color" value="#888888">
+            <label class="toggle-wrap small">
+              <input type="checkbox" id="uv-toggle" checked> Tile 2×
+            </label>
+            <button id="albedo-upload-btn" class="btn-small">Upload</button>
+            <input type="file" accept="image/png,image/jpeg,image/webp" id="albedo-input" hidden>
+          </div>
+        </div>
+        <div id="three-container" class="three-container"></div>
+      </div>
+      <div class="footer-note">
+        100% client-side · No uploads · Works offline after first load
+      </div>
+    </section>
+  </main>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://esm.sh/three@0.160.0",
+      "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/",
+      "jszip": "https://esm.sh/jszip@3.10.1"
+    }
+  }
+  </script>
+  <script type="module" src="js/presets.js"></script>
+  <script type="module" src="js/processor.js"></script>
+  <script type="module" src="js/preview3d.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
